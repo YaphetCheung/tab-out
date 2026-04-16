@@ -6,6 +6,8 @@ Tab Out is a Chrome extension that replaces your new tab page with a dashboard o
 
 No server. No account. No external API calls. Just a Chrome extension.
 
+English | [中文](./README.zh-CN.md)
+
 ---
 
 ## Install with a coding agent
@@ -28,6 +30,7 @@ The agent will walk you through it. Takes about 1 minute.
 - **Duplicate detection** flags when you have the same page open twice, with one-click cleanup
 - **Click any tab to jump to it** across windows, no new tab opened
 - **Save for later** bookmark tabs to a checklist before closing them
+- **Archive management** completed saves are archived with search, restore, and delete support
 - **Localhost grouping** shows port numbers next to each tab so you can tell your vibe coding projects apart
 - **Expandable groups** show the first 8 tabs with a clickable "+N more"
 - **100% local** your data never leaves your machine
@@ -79,6 +82,35 @@ Everything runs inside the Chrome extension. No external server, no API calls, n
 | Storage | chrome.storage.local |
 | Sound | Web Audio API (synthesized, no files) |
 | Animations | CSS transitions + JS confetti particles |
+
+---
+
+## Changelog
+
+### v1.1.0
+
+- **Archive delete** — archived items can now be individually deleted
+- **Restore to browser** — saved and archived items can be restored as open tabs with one click
+- **Auto-refresh on restore** — dashboard refreshes immediately after restoring a tab
+
+### v1.0.0
+
+- New tab dashboard with tabs grouped by domain
+- Homepages group (Gmail, X, YouTube, LinkedIn, GitHub)
+- Close tabs with swoosh sound + confetti burst
+- Duplicate tab detection and one-click cleanup
+- Cross-window click-to-focus
+- Save for later checklist with archive and search
+- Localhost grouping by port number
+- Custom groups and personal config (`config.local.js`)
+- Bento card layout
+- 100% local, pure Chrome extension
+
+---
+
+## Original Repository
+
+Forked from [zarazhangrui/tab-out](https://github.com/zarazhangrui/tab-out)
 
 ---
 

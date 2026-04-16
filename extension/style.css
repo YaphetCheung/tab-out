@@ -1012,6 +1012,33 @@ footer { animation: fadeUp 0.5s ease 0.65s both; }
   opacity: 0.5;
 }
 
+/* Restore (arrow) button */
+.deferred-restore {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 2px;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.deferred-restore svg {
+  width: 14px;
+  height: 14px;
+}
+
+.deferred-item:hover .deferred-restore {
+  opacity: 0.6;
+}
+
+.deferred-restore:hover {
+  opacity: 1 !important;
+  color: var(--accent-sage);
+}
+
 /* Dismiss (X) button */
 .deferred-dismiss {
   background: none;
@@ -1155,4 +1182,64 @@ footer { animation: fadeUp 0.5s ease 0.65s both; }
   color: var(--muted);
   opacity: 0.6;
   flex-shrink: 0;
+}
+
+.archive-item-restore {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.archive-item-restore svg {
+  width: 12px;
+  height: 12px;
+}
+
+.archive-item:hover .archive-item-restore {
+  opacity: 0.6;
+}
+
+.archive-item-restore:hover {
+  opacity: 1 !important;
+  color: var(--accent-sage);
+}
+
+.archive-item-dismiss {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.archive-item-dismiss svg {
+  width: 12px;
+  height: 12px;
+}
+
+.archive-item:hover .archive-item-dismiss {
+  opacity: 0.6;
+}
+
+.archive-item-dismiss:hover {
+  opacity: 1 !important;
+  color: var(--accent-rose);
 }

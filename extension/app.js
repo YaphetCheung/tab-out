@@ -283,6 +283,20 @@ async function dismissSavedTab(id) {
   }
 }
 
+/**
+ * restoreSavedTab(id)
+ *
+ * Opens the saved tab in a new browser tab and removes it from the list.
+ */
+async function restoreSavedTab(id) {
+  const { deferred = [] } = await chrome.storage.local.get('deferred');
+  const tab = deferred.find(t => t.id === id);
+  if (!tab) return;
+  await chrome.tabs.create({ url: tab.url, active: false });
+  tab.dismissed = true;
+  await chrome.storage.local.set({ deferred });
+}
+
 
 /* ----------------------------------------------------------------
    UI HELPERS
@@ -981,6 +995,9 @@ function renderDeferredItem(item) {
           <span>${ago}</span>
         </div>
       </div>
+      <button class="deferred-restore" data-action="restore-saved" data-deferred-id="${item.id}" title="Restore to open tabs">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25" /></svg>
+      </button>
       <button class="deferred-dismiss" data-action="dismiss-deferred" data-deferred-id="${item.id}" title="Dismiss">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
       </button>
@@ -995,11 +1012,17 @@ function renderDeferredItem(item) {
 function renderArchiveItem(item) {
   const ago = item.completedAt ? timeAgo(item.completedAt) : timeAgo(item.savedAt);
   return `
-    <div class="archive-item">
+    <div class="archive-item" data-deferred-id="${item.id}">
       <a href="${item.url}" target="_blank" rel="noopener" class="archive-item-title" title="${(item.title || '').replace(/"/g, '&quot;')}">
         ${item.title || item.url}
       </a>
       <span class="archive-item-date">${ago}</span>
+      <button class="archive-item-restore" data-action="restore-saved" data-deferred-id="${item.id}" title="Restore to open tabs">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25" /></svg>
+      </button>
+      <button class="archive-item-dismiss" data-action="dismiss-archived" data-deferred-id="${item.id}" title="Delete">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+      </button>
     </div>`;
 }
 
@@ -1300,6 +1323,30 @@ document.addEventListener('click', async (e) => {
     return;
   }
 
+  // ---- Restore a saved/archived tab back to open tabs ----
+  if (action === 'restore-saved') {
+    const id = actionEl.dataset.deferredId;
+    if (!id) return;
+
+    await restoreSavedTab(id);
+
+    const item = actionEl.closest('.deferred-item') || actionEl.closest('.archive-item');
+    if (item) {
+      item.style.transition = 'opacity 0.2s, transform 0.2s';
+      item.style.opacity = '0';
+      item.style.transform = 'translateX(10px)';
+      setTimeout(async () => {
+        item.remove();
+        await renderStaticDashboard();
+      }, 200);
+    } else {
+      await renderStaticDashboard();
+    }
+
+    showToast('Restored to open tabs');
+    return;
+  }
+
   // ---- Check off a saved tab (moves it to archive) ----
   if (action === 'check-deferred') {
     const id = actionEl.dataset.deferredId;
@@ -1336,6 +1383,25 @@ document.addEventListener('click', async (e) => {
         item.remove();
         renderDeferredColumn();
       }, 300);
+    }
+    return;
+  }
+
+  // ---- Delete an archived item ----
+  if (action === 'dismiss-archived') {
+    const id = actionEl.dataset.deferredId;
+    if (!id) return;
+
+    await dismissSavedTab(id);
+
+    const item = actionEl.closest('.archive-item');
+    if (item) {
+      item.style.transition = 'opacity 0.2s, max-height 0.2s';
+      item.style.opacity = '0';
+      setTimeout(() => {
+        item.remove();
+        renderDeferredColumn();
+      }, 200);
     }
     return;
   }
